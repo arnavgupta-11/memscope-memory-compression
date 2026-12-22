@@ -1,0 +1,7 @@
+# performance-no-int-to-ptr is off because addresses in another process are plain integers.
+Checks: >
+  -*,bugprone-*,clang-analyzer-*,performance-*,
+  -bugprone-easily-swappable-parameters,-performance-enum-size,
+  -performance-no-int-to-ptr
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(include/memscope|tests)/.*'

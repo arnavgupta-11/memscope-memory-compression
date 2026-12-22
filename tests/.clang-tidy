@@ -1,0 +1,3 @@
+InheritParentConfig: true
+# clang-tidy does not recognise GoogleTest's ASSERT macros as checks.
+Checks: '-bugprone-unchecked-optional-access'

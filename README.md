@@ -9,6 +9,22 @@ BDI and FPC, and writes a JSON report. A benchmark suite runs it on
 compiler, Python and SQLite workloads. Plots are not built yet.
 Decisions and their reasons are in [DECISIONS.md](DECISIONS.md).
 
+## Results so far
+
+Compression ratio of each program's own memory on ARM64 Linux, counting all metadata. Each
+figure is the median of 5 runs.
+
+| Workload | Zero page | BDI | FPC |
+|---|---:|---:|---:|
+| Python, records in dictionaries | 1.01 | 1.36 | 1.61 |
+| Python, packed numeric arrays | 1.00 | 1.42 | 1.48 |
+| SQLite, order database | 1.00 | 1.09 | 1.20 |
+| Clang, halfway through a compile | 1.00 | 1.22 | 1.43 |
+
+FPC saved the most on all four, and zero-page detection saved almost nothing. These are
+estimates of storage, not speed, for one set of workloads on one machine. The
+[full results](results/aarch64/summary.md) add ranges, the synthetic data and the setup.
+
 ## Use it
 
 On Linux, after building:

@@ -5,8 +5,25 @@ hardware-style compression: zero-page detection, Base-Delta-Immediate and Freque
 Pattern Compression. See [SPEC.md](SPEC.md) for the design.
 
 **Status:** early development. `memscope run` measures a program with zero-page detection,
-BDI and FPC, and writes a JSON report. The benchmark workloads and plots are not built yet.
+BDI and FPC, and writes a JSON report. A benchmark suite runs it on
+compiler, Python and SQLite workloads. Plots are not built yet.
 Decisions and their reasons are in [DECISIONS.md](DECISIONS.md).
+
+## Results so far
+
+Compression ratio of each program's own memory on ARM64 Linux, counting all metadata. Each
+figure is the median of 5 runs.
+
+| Workload | Zero page | BDI | FPC |
+|---|---:|---:|---:|
+| Python, records in dictionaries | 1.01 | 1.36 | 1.61 |
+| Python, packed numeric arrays | 1.00 | 1.42 | 1.48 |
+| SQLite, order database | 1.00 | 1.09 | 1.20 |
+| Clang, halfway through a compile | 1.00 | 1.22 | 1.43 |
+
+FPC saved the most on all four, and zero-page detection saved almost nothing. These are
+estimates of storage, not speed, for one set of workloads on one machine. The
+[full results](results/aarch64/summary.md) add ranges, the synthetic data and the setup.
 
 ## Use it
 
@@ -30,6 +47,18 @@ Good to know:
   check that for secrets or personal details before sharing it.
 - Linux 6.7 or later is needed to separate memory that was read but never written.
 
+## Run the benchmarks
+
+On Linux, after building (takes a few minutes; close other programs first):
+
+```bash
+benchmarks/run_benchmarks.py --output results/my-machine
+```
+
+On a Mac, `scripts/vm-benchmark.sh` does the same in the VM described below and saves to
+`results/aarch64`. Each run produces `summary.md`, `runs.csv` with every measurement, and
+`environment.json`. Add `--workload sqlite` to run part of the suite.
+
 ## Check it on a Mac
 
 Capture needs Linux, so the checks run in a [Lima](https://lima-vm.io) virtual machine.
@@ -39,7 +68,7 @@ Set it up once:
 brew install lima
 limactl start --name=memscope --cpus=4 --memory=4 --disk=20 --containerd=none --mount-none --tty=false template:ubuntu-24.04
 limactl shell --workdir / memscope sudo apt-get update
-limactl shell --workdir / memscope sudo apt-get install -y --no-install-recommends g++ cmake ninja-build clang-format clang-tidy libgtest-dev nlohmann-json3-dev
+limactl shell --workdir / memscope sudo apt-get install -y --no-install-recommends g++ cmake ninja-build clang-format clang-tidy libgtest-dev nlohmann-json3-dev clang libsqlite3-dev
 ```
 
 Then run formatting, lint, build, tests and sanitizer tests:

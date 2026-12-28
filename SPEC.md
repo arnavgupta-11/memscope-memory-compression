@@ -34,7 +34,7 @@ documentation; no production deployment work.
 memscope system-info                     Show kernel, CPU, page size, capture support
 memscope run [options] -- <command>      Launch, pause, capture, analyse, report
 memscope analyze <snapshot>              Re-analyse a saved snapshot
-memscope benchmark --workload <name>     Run one workload (or --all)
+benchmarks/run_benchmarks.py             Run the benchmark workloads and summarise them
 ```
 
 Reports are written as JSON (full detail), CSV (one row per workload, region and
@@ -165,13 +165,22 @@ identified by an enum, not a string.
 | Workload | Content |
 |---|---|
 | Synthetic | Zeros, small integers, pointers, repeated values, random bytes. Known contents, used for validation. |
-| Compiler | Clang compiling a generated, template-heavy C++ file |
-| Python | Object-heavy phase and numeric-array phase, reported separately |
+| Compiler | Clang compiling a generated, template-heavy C++ file, paused at 25%, 50% and 75% of its fastest compile time |
+| Python | Two separate programs: records in dictionaries, and packed numeric arrays |
 | SQLite | Inserts, index creation, transactions and repeated queries in one process |
 
 Generated data uses fixed seeds. Each workload runs at least 5 times; the median
 and range are reported. Address randomisation stays on, as in normal use.
 Kernel, CPU, page size, tool versions, parameters and MemScope commit are recorded.
+
+The whole list is run in turn and then repeated, so that slow changes in the machine
+affect every workload alike. A run counts only if the pause came from where it should:
+the workload itself, or the timer for Clang.
+
+**Address placement affects FPC.** ARM64 Linux can randomise addresses over a much wider
+range than x86-64. The upper half of a pointer then rarely matches an FPC pattern. In a
+test with identical pointer data, FPC gave 1.00 with randomisation and 1.19 without, while
+BDI gave 1.55 both times. Compare FPC between architectures with this in mind.
 
 ## 7. Data and safety
 
@@ -203,6 +212,8 @@ Kernel, CPU, page size, tool versions, parameters and MemScope commit are record
 - **Sizes:** each mode is checked against the tables above.
 - **Capture:** a helper program fills pages with known patterns; captured bytes
   must match exactly, and untouched pages must be reported as not present.
+- **Known answers:** ratios measured for the synthetic workloads must match sizes worked
+  out by hand from the tables above.
 - **Failure:** partial reads, early exit and interruption each have a test.
 - **Memory safety:** tests also run under address and undefined-behaviour sanitizers.
 - One command runs formatting, lint, build and tests, locally and in CI.

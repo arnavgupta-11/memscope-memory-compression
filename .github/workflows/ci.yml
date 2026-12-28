@@ -14,11 +14,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stage: [lint, test, address, undefined]
+        stage: [lint, test, address, undefined, benchmark]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends \
-            g++ cmake ninja-build clang-format clang-tidy libgtest-dev nlohmann-json3-dev
+            g++ cmake ninja-build clang-format clang-tidy libgtest-dev nlohmann-json3-dev clang libsqlite3-dev
       - run: scripts/check.sh ${{ matrix.stage }}

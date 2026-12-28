@@ -12,3 +12,6 @@
 | 2026-12-22 | Decode and compare every captured line in every run | It proves results on real data, not only test data. Its time is kept out of the encoding time. |
 | 2026-12-22 | Round only a line's data to 8-byte segments, not its tag | Rounding the tag too would charge an uncompressed 64-byte line for 72 bytes. |
 | 2026-12-22 | Run the two sanitizers as separate builds | Together, under GCC 13, they made encoding about 300 times slower than either alone. |
+| 2026-12-28 | Run benchmarks from a Python script, not a `memscope benchmark` command | The suite needs compilers, temporary files and tables. The measuring tool stays small and does not depend on them. |
+| 2026-12-28 | Pause Clang at shares of its fastest compile time | Shares of the usual time could fall after a quicker compile had already ended. |
+| 2026-12-28 | Leave address randomisation on, though it changes FPC results | It is how programs normally run. The effect is documented in SPEC.md. |

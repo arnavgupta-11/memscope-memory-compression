@@ -1,6 +1,7 @@
 #!/bin/sh
-# Runs every check, or only the stages named: lint, test, address, undefined.
-# The last two are sanitizer builds. Needs Linux.
+# Runs every check, or only the stages named: lint, test, address, undefined,
+# benchmark. address and undefined are sanitizer builds; benchmark is a quick trial of the
+# benchmark suite, whose numbers mean nothing. Needs Linux.
 # Set BUILD_ROOT to keep build output outside the source tree.
 set -eu
 cd "$(dirname "$0")/.."
@@ -16,19 +17,27 @@ build_and_test() {
     ctest --test-dir "$1" --output-on-failure --no-tests=error
 }
 
-lint() {
-    find include src tests -name '*.hpp' -o -name '*.cpp' | xargs clang-format --dry-run -Werror
-    configure "$build_root/build-lint" ""
-    find src tests -name '*.cpp' | xargs clang-tidy --quiet -p "$build_root/build-lint"
+benchmark() {
+    configure "$build_root/build" ""
+    cmake --build "$build_root/build"
+    benchmarks/run_benchmarks.py --quick --repeats 2 --build "$build_root/build" \
+        --output "$build_root/build/quick-benchmark"
 }
 
-[ $# -gt 0 ] || set -- lint test address undefined
+lint() {
+    find include src tests benchmarks -name '*.hpp' -o -name '*.cpp' | xargs clang-format --dry-run -Werror
+    configure "$build_root/build-lint" ""
+    find src tests benchmarks -name '*.cpp' | xargs clang-tidy --quiet -p "$build_root/build-lint"
+}
+
+[ $# -gt 0 ] || set -- lint test address undefined benchmark
 for stage in "$@"; do
     echo "== $stage"
     case $stage in
         lint) lint ;;
         test) build_and_test "$build_root/build" "" ;;
         address | undefined) build_and_test "$build_root/build-$stage" "$stage" ;;
-        *) echo "unknown stage: $stage (use lint, test, address or undefined)" >&2; exit 2 ;;
+        benchmark) benchmark ;;
+        *) echo "unknown stage: $stage (use lint, test, address, undefined or benchmark)" >&2; exit 2 ;;
     esac
 done

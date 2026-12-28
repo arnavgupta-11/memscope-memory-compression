@@ -1,0 +1,29 @@
+name: Benchmark
+# Full measurements on x86-64. The results are attached to the run as a download.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [benchmarks/**, src/**, include/**, .github/workflows/benchmark.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            g++ cmake ninja-build clang libgtest-dev nlohmann-json3-dev libsqlite3-dev
+      - run: scripts/check.sh test
+      - run: benchmarks/run_benchmarks.py --output results
+        env:
+          MEMSCOPE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: results-x86_64
+          path: results

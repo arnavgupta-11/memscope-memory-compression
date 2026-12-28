@@ -5,7 +5,8 @@ hardware-style compression: zero-page detection, Base-Delta-Immediate and Freque
 Pattern Compression. See [SPEC.md](SPEC.md) for the design.
 
 **Status:** early development. `memscope run` measures a program with zero-page detection,
-BDI and FPC, and writes a JSON report. The benchmark workloads and plots are not built yet.
+BDI and FPC, and writes a JSON report. A benchmark suite runs it on
+compiler, Python and SQLite workloads. Plots are not built yet.
 Decisions and their reasons are in [DECISIONS.md](DECISIONS.md).
 
 ## Use it
@@ -30,6 +31,18 @@ Good to know:
   check that for secrets or personal details before sharing it.
 - Linux 6.7 or later is needed to separate memory that was read but never written.
 
+## Run the benchmarks
+
+On Linux, after building (takes a few minutes; close other programs first):
+
+```bash
+benchmarks/run_benchmarks.py --output results/my-machine
+```
+
+On a Mac, `scripts/vm-benchmark.sh` does the same in the VM described below and saves to
+`results/aarch64`. Each run produces `summary.md`, `runs.csv` with every measurement, and
+`environment.json`. Add `--workload sqlite` to run part of the suite.
+
 ## Check it on a Mac
 
 Capture needs Linux, so the checks run in a [Lima](https://lima-vm.io) virtual machine.
@@ -39,7 +52,7 @@ Set it up once:
 brew install lima
 limactl start --name=memscope --cpus=4 --memory=4 --disk=20 --containerd=none --mount-none --tty=false template:ubuntu-24.04
 limactl shell --workdir / memscope sudo apt-get update
-limactl shell --workdir / memscope sudo apt-get install -y --no-install-recommends g++ cmake ninja-build clang-format clang-tidy libgtest-dev nlohmann-json3-dev
+limactl shell --workdir / memscope sudo apt-get install -y --no-install-recommends g++ cmake ninja-build clang-format clang-tidy libgtest-dev nlohmann-json3-dev clang libsqlite3-dev
 ```
 
 Then run formatting, lint, build, tests and sanitizer tests:

@@ -3,3 +3,4 @@ build*/
 # Snapshots hold raw process memory and may contain secrets.
 *.snapshot
 memscope-report.json
+__pycache__/

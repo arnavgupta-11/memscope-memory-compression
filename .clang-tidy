@@ -4,4 +4,4 @@ Checks: >
   -bugprone-easily-swappable-parameters,-performance-enum-size,
   -performance-no-int-to-ptr
 WarningsAsErrors: '*'
-HeaderFilterRegex: '(include/memscope|tests)/.*'
+HeaderFilterRegex: '(include/memscope|tests|benchmarks)/.*'
